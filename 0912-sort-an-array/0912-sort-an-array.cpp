@@ -1,62 +1,34 @@
 class Solution {
 public:
+    int partition(vector<int>& nums, int low, int high){
+        int pivot = nums[low];
+        int i = low;
+        int j = high;
 
-    void merge(vector<int>& nums, int low, int mid, int high)
-    {
-        vector<int> temp;
-        int left = low;
-        int right = mid+1;
-
-        while(left <= mid && right <= high)
-        {
-            if(nums[left] <= nums[right])
-            {
-                temp.push_back(nums[left]);
-                left++;
+        while(i < j){
+            while(i < high && nums[i] <= pivot) {
+                i++;
             }
-            else
-            {
-                temp.push_back(nums[right]);
-                right++;
+
+            while(j > low && nums[j] > pivot) {
+                j--;
             }
+            if(i < j) swap(nums[i], nums[j]);
         }
-
-        while(left <= mid)
-        {
-            temp.push_back(nums[left]);
-            left++;
-        }
-
-        while(right <= high)
-        {
-            temp.push_back(nums[right]);
-            right++;
-        }
-
-        for(int i = low; i <= high; i++)
-        {
-            nums[i] = temp[i - low];
-        }
-
+        swap(nums[low], nums[j]);
+        return j;
     }
 
-    void mergesort(vector<int>& nums, int low, int high)
-    {
-        if(low >= high)
-        {
-            return;
+    void qs(vector<int>& nums, int low, int high){
+        if(low < high){
+            int pIndex = partition(nums, low, high);
+            qs(nums, low, pIndex-1);
+            qs(nums, pIndex+1, high);
         }
-        int mid = (high + low) / 2;
-
-        mergesort(nums, low, mid);
-        mergesort(nums, mid+1, high);
-        merge(nums, low, mid, high);
-
     }
 
     vector<int> sortArray(vector<int>& nums) {
-        mergesort(nums, 0, nums.size()-1);
-
+        qs(nums, 0, nums.size()-1);
         return nums;
     }
 };
