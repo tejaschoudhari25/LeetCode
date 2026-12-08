@@ -8,19 +8,15 @@ public:
         if(index >= candidates.size()){
             return;
         }
-
         if(candidates[index] <= target){
             current.push_back(candidates[index]);
-            target -= candidates[index];
-            solve(ans, current, candidates, target, index);
+            solve(ans, current, candidates, target-candidates[index], index);
             current.pop_back();
-            target += candidates[index];
             solve(ans, current, candidates, target, index+1);
         }
         else{
             solve(ans, current, candidates, target, index+1);
         }
-        
     }
 
     vector<vector<int>> combinationSum(vector<int>& candidates, int target) {
@@ -28,6 +24,5 @@ public:
         vector<int> current;
         solve(ans, current, candidates, target, 0);
         return ans;
-
     }
 };
