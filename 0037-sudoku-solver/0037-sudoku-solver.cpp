@@ -1,54 +1,53 @@
 class Solution {
-    int n = 3, N = 9;
-    int rows[9][10] = {}, cols[9][10] = {}, boxes[9][10] = {};
-    vector<vector<char>>* boardPtr;
-    bool sudokuSolved = false;
-
-    bool couldPlace(int d, int row, int col) {
-        int idx = (row / n) * n + col / n;
-        return rows[row][d] + cols[col][d] + boxes[idx][d] == 0;
-    }
-
-    void placeNumber(int d, int row, int col) {
-        int idx = (row / n) * n + col / n;
-        rows[row][d]++;
-        cols[col][d]++;
-        boxes[idx][d]++;
-        (*boardPtr)[row][col] = d + '0';
-    }
-
-    void removeNumber(int d, int row, int col) {
-        int idx = (row / n) * n + col / n;
-        rows[row][d]--;
-        cols[col][d]--;
-        boxes[idx][d]--;
-        (*boardPtr)[row][col] = '.';
-    }
-
-    void placeNextNumbers(int row, int col) {
-        if (row == N - 1 && col == N - 1) sudokuSolved = true;
-        else if (col == N - 1) backtrack(row + 1, 0);
-        else backtrack(row, col + 1);
-    }
-
-    void backtrack(int row, int col) {
-        if ((*boardPtr)[row][col] == '.') {
-            for (int d = 1; d <= 9; d++) {
-                if (couldPlace(d, row, col)) {
-                    placeNumber(d, row, col);
-                    placeNextNumbers(row, col);
-                    if (!sudokuSolved) removeNumber(d, row, col);
+public:
+    bool solve(vector<vector<char>>& board){
+        for(int i = 0; i < 9; i++){
+            for(int j = 0; j < 9; j++){
+                if(board[i][j] == '.'){
+                    for(char num = '1'; num <= '9'; num++){
+                        if(isValid(board, i, j, num)){
+                            board[i][j] = num;
+                            if(solve(board)){
+                                return true;
+                            }
+                            board[i][j] = '.';
+                        }
+                    }
+                    return false;
                 }
             }
-        } else placeNextNumbers(row, col);
+        }
+        return true;
     }
 
-public:
     void solveSudoku(vector<vector<char>>& board) {
-        boardPtr = &board;
-        for (int i = 0; i < N; i++)
-            for (int j = 0; j < N; j++)
-                if (board[i][j] != '.') placeNumber(board[i][j] - '0', i, j);
-        backtrack(0, 0);
+        solve(board);
+    }
+
+    bool isValid(vector<vector<char>>& board, int row, int col, int num){
+        for(int i = 0; i < 9; i++){
+            if(board[i][col] == num){
+                return false;
+            }
+        }
+
+        for(int i = 0; i < 9; i++){
+            if(board[row][i] == num){
+                return false;
+            }
+        }
+
+        int startRow = (row/3)*3;
+        int startCol = (col/3)*3;
+
+        for(int i = startRow; i < startRow + 3; i++){
+            for(int j = startCol; j < startCol + 3; j++){
+                if(board[i][j] == num){
+                    return false;
+                }
+            }
+        }
+
+        return true;
     }
 };
