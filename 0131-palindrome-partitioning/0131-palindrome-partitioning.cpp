@@ -15,15 +15,14 @@ public:
         return true;
     }
 
-    void solve(vector<vector<string>>& ans, vector<string>& current, string s, int index){
+    void solve(vector<vector<string>>& ans, vector<string>& current, string& s, int index){
         if(index == s.size()){
             ans.push_back(current);
             return;
         }
 
         for(int i = index; i < s.size(); i++){
-            string temp = s.substr(index, i-index+1);
-
+            string temp = s.substr(index,  i - index + 1);
             if(isPalindrome(temp)){
                 current.push_back(temp);
                 solve(ans, current, s, i+1);
